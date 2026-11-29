@@ -76,6 +76,11 @@ export default defineNuxtModule<ModuleOptions>().with({
       path: resolve('./runtime/components'),
     })
 
+    const runtimeImportDirs = [
+      `${resolve('./runtime/composables')}/`,
+      `${resolve('./runtime/utils')}/`,
+    ]
+
     // Composables
     addImportsDir(resolve('./runtime/composables'))
 
@@ -91,8 +96,15 @@ export default defineNuxtModule<ModuleOptions>().with({
       })
     })
 
-    // Remove duplicate imports (to suppress Nuxt warnings)
+    // Lower module import priority so higher-level modules, layers, and host app overrides win,
+    // and remove duplicate useNuxtifyConfig from older @nuxtify/core versions
     nuxt.hook('imports:extend', (imports) => {
+      for (const imp of imports) {
+        if (runtimeImportDirs.some(dir => imp.from.startsWith(dir))) {
+          imp.priority = -20
+        }
+      }
+
       // Find and remove the 'useNuxtifyConfig' import that comes from '@nuxtify/core'
       const coreImportIndex = imports.findIndex(
         (imp) => {
