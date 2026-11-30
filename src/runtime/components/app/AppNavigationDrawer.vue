@@ -48,7 +48,6 @@ const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link ge
               :key="link.text"
               :to="link.to"
               :href="link.href"
-              :prepend-icon="link.icon"
               :lines="link.description ? 'two' : 'one'"
               color="primary"
               :target="link.openInNew ? '_blank' : undefined"
@@ -56,6 +55,16 @@ const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link ge
               slim
               exact
             >
+              <template
+                v-if="link.icon"
+                #prepend
+              >
+                <v-icon
+                  :icon="link.icon"
+                  color="secondary"
+                  class="opacity-100"
+                />
+              </template>
               <v-list-item-title class="text-body-2 font-weight-bold">
                 {{ link.text }}
                 <v-icon

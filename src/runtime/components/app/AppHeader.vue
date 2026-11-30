@@ -56,7 +56,7 @@ const hasRightNavDivider = computed(() =>
           open-on-hover
           :open-delay="100"
           :close-delay="150"
-          offset="8"
+          offset="6"
         >
           <template #activator="{ props: menuProps, isActive }">
             <v-btn
@@ -82,6 +82,7 @@ const hasRightNavDivider = computed(() =>
 
           <v-list
             nav
+            slim
             elevation="3"
             rounded="lg"
             min-width="280"
@@ -108,6 +109,7 @@ const hasRightNavDivider = computed(() =>
                 <v-icon
                   :icon="link.icon"
                   color="secondary"
+                  class="opacity-100"
                 />
               </template>
 
