@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.8.1
+
+[compare changes](https://github.com/nuxtify-dev/pages/compare/v0.8.0...v0.8.1)
+
+### 🚀 Enhancements
+
+- Add header alignment config ([ad23575](https://github.com/nuxtify-dev/pages/commit/ad23575))
+- Add footer custom component overrride ([58fb535](https://github.com/nuxtify-dev/pages/commit/58fb535))
+
+### 🩹 Fixes
+
+- **imports:** Lower module auto-import priority so overrides win ([d2a2b88](https://github.com/nuxtify-dev/pages/commit/d2a2b88))
+- Add standard line-clamp prop for compatability ([0115a94](https://github.com/nuxtify-dev/pages/commit/0115a94))
+
 ## v0.8.0
 
 [compare changes](https://github.com/nuxtify-dev/pages/compare/v0.7.4...v0.8.0)
