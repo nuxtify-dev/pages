@@ -10,11 +10,16 @@ describe('ssr', async () => {
   it('renders the index page', async () => {
     // Get response to a server-rendered page with `$fetch`.
     const html = await $fetch('/')
-    expect(html).toContain('<div>basic</div>')
-    expect(html).toContain('Features')
-    expect(html).toContain('Resources')
-    expect(html).toContain('Sign Up')
-    expect(html).toContain('Sign In')
+    const body = html.split('<body>')[1] ?? html
+    expect(body).toContain('<div>basic</div>')
+    expect(body).toContain('Features')
+    expect(body).toContain('Resources')
+    expect(body).toContain('Sign Up')
+    expect(body).toContain('Sign In')
+    // Without desktop SSR width hints, Vuetify defaults to mobile (`smAndDown`), so desktop-only nav classes are omitted
+    expect(body).not.toContain('nav-align-')
+    expect(body).not.toContain('nav-primary')
+    expect(body).not.toContain('nav-divider')
   })
 
   it('renders dynamic slug pages', async () => {

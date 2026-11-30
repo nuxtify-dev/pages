@@ -48,5 +48,12 @@ describe('pages module auto-import precedence', () => {
       { name: 'useNuxtifyConfig', from: runtimeComposable, priority: -20 },
       { name: 'submitFormData', from: runtimeUtil, priority: -20 },
     ])
+    expect(nuxt.options.appConfig.nuxtify).toMatchObject({
+      header: {
+        nav: {
+          align: 'center',
+        },
+      },
+    })
   })
 })

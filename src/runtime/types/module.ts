@@ -1,7 +1,23 @@
 import type { ModuleOptions as CoreModuleOptions } from '@nuxtify/core'
 
+export type HeaderNavAlign = 'left' | 'center' | 'right'
+
 // Page interface
 export interface PageModuleOptions {
+  /**
+   * Header options
+   */
+  header?: {
+    nav?: {
+      /**
+       * Horizontal alignment of primary desktop navigation items.
+       *
+       * @default 'center'
+       */
+      align?: HeaderNavAlign
+    }
+  }
+
   /**
    * Footer options
    */

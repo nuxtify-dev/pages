@@ -12,7 +12,7 @@ import { name, version } from '../package.json'
 // Types
 import type { ModuleOptions } from './types/module'
 
-export type { Link, ModuleOptions, NavigationItem, PageModuleOptions, TitledLinks } from './types/module'
+export type { HeaderNavAlign, Link, ModuleOptions, NavigationItem, PageModuleOptions, TitledLinks } from './types/module'
 
 export default defineNuxtModule<ModuleOptions>().with({
   meta: {
@@ -29,6 +29,13 @@ export default defineNuxtModule<ModuleOptions>().with({
     },
   },
   defaults: {
+    // Header
+    header: {
+      nav: {
+        align: 'center',
+      },
+    },
+
     // Footer
     footer: {
       cta: {

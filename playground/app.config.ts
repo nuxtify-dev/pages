@@ -25,6 +25,13 @@ export default defineAppConfig({
       },
     },
 
+    // Header
+    header: {
+      nav: {
+        align: 'center',
+      },
+    },
+
     // Footer
     footer: {
       cta: {

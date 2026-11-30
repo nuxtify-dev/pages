@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isTitledLinks, useDisplay, useDrawer, useNuxtifyConfig } from '#imports'
+import { computed, isTitledLinks, useDisplay, useDrawer, useNuxtifyConfig } from '#imports'
 
 // App state
 const { smAndDown } = useDisplay()
@@ -10,6 +10,16 @@ const drawer = useDrawer()
 const primaryNavLinks = nuxtifyConfig.navigation?.primary
 const secondaryNavLinks = nuxtifyConfig.navigation?.secondary
 const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link gets featured
+const navAlign = computed(() => {
+  const align = nuxtifyConfig.header?.nav?.align
+  return align === 'left' || align === 'right' || align === 'center' ? align : 'center'
+})
+const hasRightNavDivider = computed(() =>
+  !smAndDown.value
+  && navAlign.value === 'right'
+  && Boolean(primaryNavLinks?.length)
+  && Boolean(secondaryNavLinks?.some(link => Boolean(link.text))),
+)
 </script>
 
 <template>
@@ -17,6 +27,7 @@ const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link ge
     :density="smAndDown ? 'compact' : 'default'"
     flat
     class="px-sm-2 bottom-border"
+    :class="!smAndDown ? `nav-align-${navAlign}` : undefined"
   >
     <template #prepend>
       <!-- Logo -->
@@ -31,7 +42,8 @@ const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link ge
     <!-- Desktop navigation -->
     <div
       v-if="!smAndDown"
-      class="d-flex align-center"
+      class="nav-primary d-flex align-center"
+      :class="{ 'ml-auto': navAlign === 'right' }"
     >
       <!-- Primary links -->
       <template
@@ -149,6 +161,12 @@ const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link ge
     </div>
 
     <template #append>
+      <v-divider
+        v-if="hasRightNavDivider"
+        vertical
+        class="nav-divider mx-2"
+      />
+
       <!-- Secondary navigation -->
       <nav
         v-if="!smAndDown || featuredSecondaryLink?.text"
@@ -242,6 +260,33 @@ a {
 }
 :deep(.v-toolbar__prepend) {
   margin-inline: 4px 12px;
+}
+
+/* Desktop primary nav alignment */
+.nav-align-center :deep(.v-toolbar__content) {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+}
+.nav-align-center :deep(.v-toolbar__prepend) {
+  grid-column: 1;
+  justify-self: start;
+}
+.nav-align-center .nav-primary {
+  grid-column: 2;
+  justify-self: center;
+}
+.nav-align-center :deep(.v-toolbar__append) {
+  grid-column: 3;
+  justify-self: end;
+  margin-inline: 12px 4px;
+}
+.nav-align-right :deep(.v-toolbar__append) {
+  margin-inline: 0 4px;
+}
+.nav-divider {
+  align-self: center;
+  height: 24px;
 }
 
 /* Fix for emoji misalignment in button text */

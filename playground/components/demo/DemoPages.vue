@@ -1,5 +1,20 @@
 <script setup lang="ts">
-import { ref } from '#imports'
+import { computed, ref, useNuxtifyConfig } from '#imports'
+
+// State for interactive Header Navigation Alignment
+const nuxtifyConfig = useNuxtifyConfig()
+const navAlign = computed({
+  get: () => nuxtifyConfig.header?.nav?.align ?? 'center',
+  set: (value: 'left' | 'center' | 'right') => {
+    if (!nuxtifyConfig.header) {
+      nuxtifyConfig.header = {}
+    }
+    if (!nuxtifyConfig.header.nav) {
+      nuxtifyConfig.header.nav = {}
+    }
+    nuxtifyConfig.header.nav.align = value
+  },
+})
 
 // State for interactive EmailSubscribeForm configuration
 const customButtonText = ref('Join the List')
@@ -39,7 +54,70 @@ const dynamicDemoLinks = [
       </v-col>
     </v-row>
 
-    <!-- Section 1: Email Subscribe Form -->
+    <!-- Section 1: Header Navigation Alignment -->
+    <v-row class="mb-8">
+      <v-col cols="12">
+        <div class="d-flex align-center mb-4">
+          <v-icon
+            icon="mdi-page-layout-header"
+            color="secondary"
+            size="large"
+            class="mr-2"
+          />
+          <h2 class="text-h5 font-weight-bold">
+            Header Navigation Alignment
+          </h2>
+        </div>
+        <p class="text-body-1 text-medium-emphasis mb-6">
+          Configure desktop primary navigation alignment via <code>header.nav.align</code> in <code>app.config.ts</code> (defaults to <code>'center'</code>). Toggle below to preview each alignment live in the site header above:
+        </p>
+
+        <v-card
+          class="pa-6 border"
+          variant="outlined"
+        >
+          <div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between ga-4">
+            <div>
+              <h3 class="text-subtitle-1 font-weight-bold">
+                Desktop Nav Alignment
+              </h3>
+              <div class="text-caption text-medium-emphasis">
+                Active value: <code>nuxtify.header.nav.align = '{{ navAlign }}'</code>
+              </div>
+            </div>
+
+            <v-btn-toggle
+              v-model="navAlign"
+              mandatory
+              color="secondary"
+              variant="outlined"
+              density="comfortable"
+            >
+              <v-btn
+                value="left"
+                prepend-icon="mdi-format-align-left"
+              >
+                Left
+              </v-btn>
+              <v-btn
+                value="center"
+                prepend-icon="mdi-format-align-center"
+              >
+                Center
+              </v-btn>
+              <v-btn
+                value="right"
+                prepend-icon="mdi-format-align-right"
+              >
+                Right
+              </v-btn>
+            </v-btn-toggle>
+          </div>
+        </v-card>
+      </v-col>
+    </v-row>
+
+    <!-- Section 2: Email Subscribe Form -->
     <v-row class="mb-8">
       <v-col cols="12">
         <div class="d-flex align-center mb-4">
