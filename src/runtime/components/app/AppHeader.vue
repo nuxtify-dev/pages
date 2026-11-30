@@ -305,6 +305,7 @@ a {
 /* Allow full nav item descriptions to wrap cleanly */
 .nav-dropdown-description {
   display: block;
+  line-clamp: unset;
   -webkit-line-clamp: unset;
 }
 </style>

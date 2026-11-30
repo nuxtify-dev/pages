@@ -173,6 +173,7 @@ const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link ge
 
 .nav-drawer-description {
   display: block;
+  line-clamp: unset;
   -webkit-line-clamp: unset;
 }
 </style>
