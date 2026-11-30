@@ -92,6 +92,8 @@ const brandColWidth = computed(() => {
           </v-col>
         </v-row>
 
+        <FooterCustom />
+
         <v-row>
           <v-col
             cols="12"

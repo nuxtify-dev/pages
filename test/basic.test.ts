@@ -16,6 +16,7 @@ describe('ssr', async () => {
     expect(body).toContain('Resources')
     expect(body).toContain('Sign Up')
     expect(body).toContain('Sign In')
+    expect(body).toContain('<footer')
     // Without desktop SSR width hints, Vuetify defaults to mobile (`smAndDown`), so desktop-only nav classes are omitted
     expect(body).not.toContain('nav-align-')
     expect(body).not.toContain('nav-primary')
