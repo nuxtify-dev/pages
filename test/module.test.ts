@@ -1,4 +1,4 @@
-import type { Nuxt } from '@nuxt/schema'
+import type { Nuxt, NuxtPage } from '@nuxt/schema'
 import { createResolver, runWithNuxtContext } from '@nuxt/kit'
 import { describe, expect, it } from 'vitest'
 import pagesModule from '../src/module'
@@ -54,6 +54,111 @@ describe('pages module auto-import precedence', () => {
           align: 'center',
         },
       },
+    })
+  })
+})
+
+async function runPagesExtend(initialPages: NuxtPage[]): Promise<NuxtPage[]> {
+  const pages = structuredClone(initialPages)
+
+  const nuxt = {
+    version: '4.0.0',
+    options: {
+      appConfig: {},
+      components: [],
+    },
+    hook: (name: string, cb: (arg: never) => void) => {
+      if (name === 'pages:extend') {
+        (cb as (items: NuxtPage[]) => void)(pages)
+      }
+    },
+    callHook: async () => {},
+  } as unknown as Nuxt
+
+  await runWithNuxtContext(nuxt, () => (pagesModule as unknown as ModuleRunner)({}, nuxt))
+
+  return pages
+}
+
+describe('pages module DynamicSlug registration guard', () => {
+  const { resolve } = createResolver(import.meta.url)
+  const dynamicSlugFile = resolve('../src/runtime/pages/DynamicSlug.vue')
+
+  it('registers DynamicSlug.vue when pages is empty', async () => {
+    const pages = await runPagesExtend([])
+
+    expect(pages).toEqual([
+      {
+        name: 'slug',
+        path: '/:slug?',
+        file: dynamicSlugFile,
+      },
+    ])
+  })
+
+  it('registers DynamicSlug.vue when only static or nested non-root routes exist', async () => {
+    const initial: NuxtPage[] = [
+      { name: 'index', path: '/', file: '/app/pages/index.vue' },
+      { name: 'about', path: '/about', file: '/app/pages/about.vue' },
+      {
+        name: 'blog',
+        path: '/blog',
+        file: '/app/pages/blog.vue',
+        children: [
+          { name: 'blog-slug', path: ':slug()?', file: '/app/pages/blog/[[slug]].vue' },
+        ],
+      },
+    ]
+
+    const pages = await runPagesExtend(initial)
+
+    expect(pages).toHaveLength(initial.length + 1)
+    expect(pages[0]).toEqual({
+      name: 'slug',
+      path: '/:slug?',
+      file: dynamicSlugFile,
+    })
+  })
+
+  it.each([
+    ['pages/[...slug].vue', [{ name: 'slug', path: '/:slug(.*)*', file: '/app/pages/[...slug].vue' }]],
+    ['pages/[slug].vue', [{ name: 'slug', path: '/:slug()', file: '/app/pages/[slug].vue' }]],
+    ['pages/[[slug]].vue', [{ name: 'slug', path: '/:slug()?', file: '/app/pages/[[slug]].vue' }]],
+    ['custom optional root param', [{ name: 'custom-root', path: '/:page?', file: '/app/pages/custom.vue' }]],
+    ['nested slug route by name', [{
+      path: '/',
+      file: '/app/pages/wrapper.vue',
+      children: [
+        { name: 'slug', path: ':slug(.*)*', file: '/app/pages/[...slug].vue' },
+      ],
+    }]],
+    ['nested optional root param under empty parent path', [{
+      path: '',
+      file: '/app/pages/wrapper.vue',
+      children: [
+        { name: 'custom-child', path: ':id()?', file: '/app/pages/custom.vue' },
+      ],
+    }]],
+  ])('skips DynamicSlug.vue when %s already exists', async (_label, initial: NuxtPage[]) => {
+    const pages = await runPagesExtend(initial)
+
+    expect(pages).toEqual(initial)
+    expect(pages.some(page => page.file === dynamicSlugFile)).toBe(false)
+  })
+
+  it('still registers DynamicSlug.vue when an unrelated catch-all like pages/[...all].vue is present', async () => {
+    const initial: NuxtPage[] = [
+      { name: 'index', path: '/', file: '/app/pages/index.vue' },
+      { name: 'all', path: '/:all(.*)*', file: '/app/pages/[...all].vue' },
+    ]
+
+    const pages = await runPagesExtend(initial)
+
+    expect(pages).toHaveLength(initial.length + 1)
+    expect(pages[0]).toEqual({
+      name: 'slug',
+      path: '/:slug?',
+      file: dynamicSlugFile,
     })
   })
 })

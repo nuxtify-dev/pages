@@ -6,6 +6,7 @@ import {
   extendPages,
   useLogger,
 } from '@nuxt/kit'
+import type { NuxtPage } from '@nuxt/schema'
 import { defu } from 'defu'
 import { name, version } from '../package.json'
 
@@ -13,6 +14,24 @@ import { name, version } from '../package.json'
 import type { ModuleOptions } from './types/module'
 
 export type { HeaderNavAlign, Link, ModuleOptions, NavigationItem, PageModuleOptions, TitledLinks } from './types/module'
+
+function hasSlugPage(pages: NuxtPage[], parentPath = ''): boolean {
+  for (const page of pages) {
+    const fullPath = !page.path
+      ? (parentPath || '/')
+      : page.path.startsWith('/')
+        ? page.path
+        : `${parentPath.replace(/\/$/, '')}/${page.path}`
+
+    if (page.name === 'slug' || /^\/:[^/()]+(?:\(\))?\?$/.test(fullPath)) {
+      return true
+    }
+    if (page.children?.length && hasSlugPage(page.children, fullPath)) {
+      return true
+    }
+  }
+  return false
+}
 
 export default defineNuxtModule<ModuleOptions>().with({
   meta: {
@@ -96,11 +115,13 @@ export default defineNuxtModule<ModuleOptions>().with({
 
     // Pages
     extendPages((pages) => {
-      pages.unshift({
-        name: 'slug',
-        path: '/:slug?',
-        file: resolve('./runtime/pages/DynamicSlug.vue'),
-      })
+      if (!hasSlugPage(pages)) {
+        pages.unshift({
+          name: 'slug',
+          path: '/:slug?',
+          file: resolve('./runtime/pages/DynamicSlug.vue'),
+        })
+      }
     })
 
     // Lower module import priority so higher-level modules, layers, and host app overrides win,
