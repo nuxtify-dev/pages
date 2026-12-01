@@ -38,7 +38,7 @@ const brandColWidth = computed(() => {
             <!-- Logo -->
             <NuxtLink
               to="/"
-              class="d-inline-flex"
+              class="text-decoration-none d-inline-flex"
             >
               <AppLogo dark />
             </NuxtLink>
