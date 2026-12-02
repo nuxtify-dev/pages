@@ -1,7 +1,19 @@
 {
   "name": "@nuxtify/pages",
   "version": "0.8.1",
-  "description": "Nuxtify pages module powered by Nuxt and Vuetify.",
+  "description": "Responsive website layouts, header/footer navigation, and forms for Nuxt and Vuetify.",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "nuxtify",
+    "vuetify",
+    "vue",
+    "layouts",
+    "pages",
+    "navigation",
+    "website",
+    "typescript"
+  ],
   "license": "MIT",
   "homepage": "https://nuxtify.dev",
   "author": "Nuxtify.dev <hello@nuxtify.dev>",
