@@ -6,7 +6,7 @@ This document provides a comprehensive overview of the **@nuxtify/pages** Nuxt m
 
 ## 1. Project Overview & Architecture
 
-**@nuxtify/pages** is an open-source Nuxt module built on top of Nuxt 4 and Vuetify 3 (via `@nuxtify/core`). It provides pre-packaged, extensible UI layouts, pages, components, and composables (such as footer components, newsletters, navigation, and page templates) so developers can _ship weirdly fast_.
+**@nuxtify/pages** is an open-source Nuxt module built on top of Nuxt 4 and Vuetify 3 (via `@nuxtify/core`). It provides pre-packaged, extensible UI layouts, pages, components, and composables (such as footer components, newsletters, navigation, and page templates) so developers and AI coding agents can build on a consistent, upgradeable foundation.
 
 ### Key Technologies
 
