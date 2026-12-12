@@ -10,6 +10,16 @@ export default defineAppConfig({
           to: '/features',
         },
         {
+          title: 'Use Cases',
+          links: [
+            {
+              text: 'SaaS',
+              description: 'Launch marketing pages quickly.',
+              to: '/use-cases/saas',
+            },
+          ],
+        },
+        {
           title: 'Resources',
           links: [
             {

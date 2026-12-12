@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isTitledLinks, useDisplay, useDrawer, useNuxtifyConfig } from '#imports'
+import { isTitledLinks, slugify, useDisplay, useDrawer, useNuxtifyConfig } from '#imports'
 
 // App state
 const { smAndDown } = useDisplay()
@@ -22,13 +22,13 @@ const featuredSecondaryLink = secondaryNavLinks?.slice(0, 1)[0] // first link ge
       <v-list nav>
         <!-- Primary links -->
         <template
-          v-for="item in primaryNavLinks"
+          v-for="(item, index) in primaryNavLinks"
           :key="isTitledLinks(item) ? `group-${item.title}` : `link-${item.text}`"
         >
           <!-- Titled dropdown -->
           <v-list-group
             v-if="isTitledLinks(item)"
-            :value="item.title"
+            :value="slugify(item.title) || `group-${index}`"
             fluid
           >
             <template #activator="{ props: activatorProps }">
