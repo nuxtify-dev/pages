@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.9.0
+
+[compare changes](https://github.com/nuxtify-dev/pages/compare/v0.8.1...v0.9.0)
+
+### 🩹 Fixes
+
+- **ui:** Don't show text decoration on footer logo ([bcde95d](https://github.com/nuxtify-dev/pages/commit/bcde95d))
+- Guard DynamicSlug registration when slug route exists ([bc4061e](https://github.com/nuxtify-dev/pages/commit/bc4061e))
+- **dx:** V-list-group--id errors ([f99e438](https://github.com/nuxtify-dev/pages/commit/f99e438))
+
+### 💅 Refactors
+
+- ⚠️  Augment NuxtifyConfig schema and drop useNuxtifyConfig override ([4865355](https://github.com/nuxtify-dev/pages/commit/4865355))
+
+### 📖 Documentation
+
+- Revamp README with pages features, bundled modules, and docs links ([2d44b09](https://github.com/nuxtify-dev/pages/commit/2d44b09))
+- Positioning overhaul ([9d30f65](https://github.com/nuxtify-dev/pages/commit/9d30f65))
+
+### 🏡 Chore
+
+- Remove aspect ratio comment ([9c35b80](https://github.com/nuxtify-dev/pages/commit/9c35b80))
+- **pkg:** Update description and add keywords ([6d254c9](https://github.com/nuxtify-dev/pages/commit/6d254c9))
+- Normalize line endings to LF ([0762cd5](https://github.com/nuxtify-dev/pages/commit/0762cd5))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️  Augment NuxtifyConfig schema and drop useNuxtifyConfig override ([4865355](https://github.com/nuxtify-dev/pages/commit/4865355))
+
 ## v0.8.1
 
 [compare changes](https://github.com/nuxtify-dev/pages/compare/v0.8.0...v0.8.1)

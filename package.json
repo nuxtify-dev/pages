@@ -1,6 +1,6 @@
 {
   "name": "@nuxtify/pages",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Responsive website layouts, header/footer navigation, and forms for Nuxt and Vuetify.",
   "keywords": [
     "nuxt",
