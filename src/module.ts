@@ -1,19 +1,100 @@
+import { existsSync } from 'node:fs'
 import {
   addComponentsDir,
   addImportsDir,
   createResolver,
   defineNuxtModule,
   extendPages,
-  useLogger,
 } from '@nuxt/kit'
-import type { NuxtPage } from '@nuxt/schema'
+import type { NuxtifyConfig, NuxtifyEmailConfig, NuxtPage } from '@nuxt/schema'
 import { defu } from 'defu'
 import { name, version } from '../package.json'
 
 // Types
-import type { ModuleOptions } from './types/module'
+import type {
+  EmailProviderOptions,
+  FooterOptions,
+  HeaderOptions,
+  ModuleOptions,
+  ResolvedFooterConfig,
+  ResolvedHeaderConfig,
+  ResolvedStyleConfig,
+  StyleOptions,
+} from './types/module'
 
-export type { HeaderNavAlign, Link, ModuleOptions, NavigationItem, PageModuleOptions, TitledLinks } from './types/module'
+export type {
+  NuxtifyConfig,
+  NuxtifyConfigInput,
+  NuxtifyEmailConfig,
+  NuxtifyEmailOptions,
+  NuxtifyFooterConfig,
+  NuxtifyFooterOptions,
+  NuxtifyHeaderConfig,
+  NuxtifyHeaderOptions,
+  NuxtifyStyleConfig,
+  NuxtifyStyleOptions,
+} from '@nuxt/schema'
+export type {
+  EmailProviderOptions,
+  FooterCtaOptions,
+  FooterOptions,
+  HeaderNavAlign,
+  HeaderNavOptions,
+  HeaderOptions,
+  Link,
+  ModuleOptions,
+  NavigationItem,
+  PageModuleOptions,
+  PagesEmailOptions,
+  ResolvedFooterConfig,
+  ResolvedHeaderConfig,
+  ResolvedStyleConfig,
+  StyleBtnOptions,
+  StyleOptions,
+  TitledLinks,
+} from './types/module'
+
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+declare module '@nuxt/schema' {
+  /** Augmentable header input shape (for `app.config.ts` / `defineAppConfig`). */
+  interface NuxtifyHeaderOptions extends HeaderOptions {}
+
+  /** Augmentable footer input shape (for `app.config.ts` / `defineAppConfig`). */
+  interface NuxtifyFooterOptions extends FooterOptions {}
+
+  /** Augmentable style input shape (for `app.config.ts` / `defineAppConfig`). */
+  interface NuxtifyStyleOptions extends StyleOptions {}
+
+  interface NuxtifyEmailOptions {
+    provider?: EmailProviderOptions
+  }
+
+  interface NuxtifyConfigInput {
+    header?: NuxtifyHeaderOptions
+    footer?: NuxtifyFooterOptions
+    style?: NuxtifyStyleOptions
+  }
+
+  /** Augmentable resolved runtime header shape. */
+  interface NuxtifyHeaderConfig extends ResolvedHeaderConfig {}
+
+  /** Augmentable resolved runtime footer shape. */
+  interface NuxtifyFooterConfig extends ResolvedFooterConfig {}
+
+  /** Augmentable resolved runtime style shape. */
+  interface NuxtifyStyleConfig extends ResolvedStyleConfig {}
+
+  interface NuxtifyEmailConfig {
+    provider: Required<EmailProviderOptions>
+  }
+
+  interface NuxtifyConfig {
+    header: NuxtifyHeaderConfig
+    footer: NuxtifyFooterConfig
+    style: NuxtifyStyleConfig
+  }
+}
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 function hasSlugPage(pages: NuxtPage[], parentPath = ''): boolean {
   for (const page of pages) {
@@ -44,7 +125,7 @@ export default defineNuxtModule<ModuleOptions>().with({
   },
   moduleDependencies: {
     '@nuxtify/core': {
-      version: '>=0.10.0',
+      version: '>=0.11.0',
     },
   },
   defaults: {
@@ -78,15 +159,23 @@ export default defineNuxtModule<ModuleOptions>().with({
         rounded: true,
       },
     },
-  },
+  } satisfies Pick<NuxtifyConfig, 'header' | 'footer' | 'style'> & { email: Pick<NuxtifyEmailConfig, 'provider'> },
   async setup(resolvedOptions, nuxt) {
     const { resolve } = createResolver(import.meta.url)
-    const logger = useLogger('nuxtify-pages')
+    // const logger = useLogger('nuxtify-pages')
 
     // Expose module options to app config
     nuxt.options.appConfig.nuxtify = defu(nuxt.options.appConfig.nuxtify || {}, {
       ...resolvedOptions,
-    }) as ModuleOptions
+    }) as NuxtifyConfig
+
+    // Ensure Nitro server TypeScript project loads @nuxtify/pages's NuxtifyConfig augmentations
+    const moduleTypesPath = existsSync(resolve('./types.d.mts'))
+      ? resolve('./types.d.mts')
+      : resolve('./module.ts')
+    nuxt.hook('nitro:prepare:types', ({ references }) => {
+      references.push({ path: moduleTypesPath })
+    })
 
     // Layouts
     const defaultLayoutFile = resolve('./runtime/layouts/DefaultLayout.vue')
@@ -103,12 +192,8 @@ export default defineNuxtModule<ModuleOptions>().with({
     })
 
     const runtimeImportDirs = [
-      `${resolve('./runtime/composables')}/`,
       `${resolve('./runtime/utils')}/`,
     ]
-
-    // Composables
-    addImportsDir(resolve('./runtime/composables'))
 
     // Utils
     addImportsDir(resolve('./runtime/utils'))
@@ -124,27 +209,12 @@ export default defineNuxtModule<ModuleOptions>().with({
       }
     })
 
-    // Lower module import priority so higher-level modules, layers, and host app overrides win,
-    // and remove duplicate useNuxtifyConfig from older @nuxtify/core versions
+    // Lower module import priority so higher-level modules, layers, and host app overrides always win
     nuxt.hook('imports:extend', (imports) => {
       for (const imp of imports) {
         if (runtimeImportDirs.some(dir => imp.from.startsWith(dir))) {
           imp.priority = -20
         }
-      }
-
-      // Find and remove the 'useNuxtifyConfig' import that comes from '@nuxtify/core'
-      const coreImportIndex = imports.findIndex(
-        (imp) => {
-          // The 'name' property refers to the exported name of the composable.
-          // The 'from' property is the path to the source file.
-          return (imp.as || imp.name) === 'useNuxtifyConfig' && imp.from.includes('@nuxtify/core')
-        },
-      )
-
-      if (coreImportIndex > -1) {
-        imports.splice(coreImportIndex, 1)
-        if (resolvedOptions.verboseLogs) logger.info('Intentionally overriding useNuxtifyConfig from @nuxtify/core.')
       }
     })
   },

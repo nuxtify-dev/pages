@@ -4,14 +4,8 @@ import { computed, ref, useNuxtifyConfig } from '#imports'
 // State for interactive Header Navigation Alignment
 const nuxtifyConfig = useNuxtifyConfig()
 const navAlign = computed({
-  get: () => nuxtifyConfig.header?.nav?.align ?? 'center',
+  get: () => nuxtifyConfig.header.nav.align,
   set: (value: 'left' | 'center' | 'right') => {
-    if (!nuxtifyConfig.header) {
-      nuxtifyConfig.header = {}
-    }
-    if (!nuxtifyConfig.header.nav) {
-      nuxtifyConfig.header.nav = {}
-    }
     nuxtifyConfig.header.nav.align = value
   },
 })

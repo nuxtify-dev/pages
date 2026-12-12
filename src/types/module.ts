@@ -1,2 +1,17 @@
 export type { Link, NavigationItem, TitledLinks } from '@nuxtify/core'
-export type { HeaderNavAlign, ModuleOptions, PageModuleOptions } from '../runtime/types/module'
+export type {
+  EmailProviderOptions,
+  FooterCtaOptions,
+  FooterOptions,
+  HeaderNavAlign,
+  HeaderNavOptions,
+  HeaderOptions,
+  ModuleOptions,
+  PageModuleOptions,
+  PagesEmailOptions,
+  ResolvedFooterConfig,
+  ResolvedHeaderConfig,
+  ResolvedStyleConfig,
+  StyleBtnOptions,
+  StyleOptions,
+} from '../runtime/types/module'

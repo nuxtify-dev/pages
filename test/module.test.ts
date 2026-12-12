@@ -11,21 +11,28 @@ interface MockImport {
   priority?: number
 }
 
+interface MockNitroTypesOptions {
+  references: Array<{ path?: string, types?: string }>
+  declarations: string[]
+}
+
 type ModuleRunner = (options: ModuleOptions, nuxt: Nuxt) => Promise<unknown>
 
 describe('pages module auto-import precedence', () => {
-  it('assigns priority -20 to @nuxtify/pages runtime auto-imports and overrides core useNuxtifyConfig', async () => {
+  it('assigns priority -20 to @nuxtify/pages runtime auto-imports, preserves core useNuxtifyConfig, and registers nitro types', async () => {
     const { resolve } = createResolver(import.meta.url)
-    const runtimeComposable = resolve('../src/runtime/composables/nuxtify.ts')
     const runtimeUtil = resolve('../src/runtime/utils/email.ts')
     const appUtil = resolve('../playground/app/utils/email.ts')
 
     const imports: MockImport[] = [
       { name: 'useNuxtifyConfig', from: '@nuxtify/core/dist/runtime/composables/nuxtify', priority: -30 },
       { name: 'submitFormData', from: appUtil, priority: 0 },
-      { name: 'useNuxtifyConfig', from: runtimeComposable },
       { name: 'submitFormData', from: runtimeUtil },
     ]
+    const nitroTypes: MockNitroTypesOptions = {
+      references: [],
+      declarations: [],
+    }
 
     const nuxt = {
       version: '4.0.0',
@@ -37,6 +44,9 @@ describe('pages module auto-import precedence', () => {
         if (name === 'imports:extend') {
           (cb as (items: MockImport[]) => void)(imports)
         }
+        else if (name === 'nitro:prepare:types') {
+          (cb as (options: MockNitroTypesOptions) => void)(nitroTypes)
+        }
       },
       callHook: async () => {},
     } as unknown as Nuxt
@@ -44,8 +54,8 @@ describe('pages module auto-import precedence', () => {
     await runWithNuxtContext(nuxt, () => (pagesModule as unknown as ModuleRunner)({}, nuxt))
 
     expect(imports).toEqual([
+      { name: 'useNuxtifyConfig', from: '@nuxtify/core/dist/runtime/composables/nuxtify', priority: -30 },
       { name: 'submitFormData', from: appUtil, priority: 0 },
-      { name: 'useNuxtifyConfig', from: runtimeComposable, priority: -20 },
       { name: 'submitFormData', from: runtimeUtil, priority: -20 },
     ])
     expect(nuxt.options.appConfig.nuxtify).toMatchObject({
@@ -55,6 +65,11 @@ describe('pages module auto-import precedence', () => {
         },
       },
     })
+    expect(nitroTypes.references).toEqual([
+      expect.objectContaining({
+        path: expect.stringMatching(/(?:types\.d\.mts|module\.ts)$/),
+      }),
+    ])
   })
 })
 

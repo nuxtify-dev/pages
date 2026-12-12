@@ -10,5 +10,9 @@
     "Vuetify",
     "youtu"
   ],
-  "js/ts.format.semicolons": "remove",
+  "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+  "files.eol": "\n",
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "never"
+  },
 }
